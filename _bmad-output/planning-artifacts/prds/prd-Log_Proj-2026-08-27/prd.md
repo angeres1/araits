@@ -302,7 +302,9 @@ Sugerir dónde guardar y cuándo reabastecer las posiciones de alistamiento.
 
 ### 4.9 Recursos Humanos y Nómina
 
-Cada Empresa liquida su propia nómina. Alcance inicial: Colombia. `[ASSUMPTION]`
+Cada Empresa liquida su propia nómina. El producto es **multinacional**: debe poder extenderse a países de Latinoamérica, Centroamérica y el Caribe. El primer país es Colombia. `[ASSUMPTION]`
+
+Lo común (empleados, períodos, Novedades, aprobación, auditoría) vive en un núcleo; las reglas de cada país (contratos, aportes, impuestos, prestaciones, reportes electrónicos) viven en un **paquete de país** que se agrega sin modificar el núcleo ni los otros países. FR-21, FR-22 y FR-24 describen el paquete de Colombia. Cada paquete nuevo requiere validación de un profesional de ese país.
 
 Los cálculos se hacen con reglas fijas, probadas y versionadas; **la IA nunca calcula ni modifica valores de nómina**. Un contador o abogado laboral debe validar las reglas y los casos de prueba antes de usarlas con pagos reales.
 
@@ -405,7 +407,8 @@ El usuario puede pedir información o dictar un registro en lenguaje natural (o 
 
 - **Aislamiento multiempresa:** exigido en la capa de datos, no solo en la aplicación.
 - **Autenticación:** usuario individual con segundo factor obligatorio para Administradores y Recursos Humanos; PIN solo en dispositivos de bodega registrados. `[ASSUMPTION]`
-- **Datos personales:** cumplimiento de la Ley 1581 de 2012; cifrado en tránsito y en reposo; copias de seguridad con restauración probada.
+- **Multinacional:** país, moneda, zona horaria, idioma y formatos se configuran por Empresa; nada de Colombia queda fijo en el código común. Español al inicio, con textos preparados para traducción. `[ASSUMPTION]`
+- **Datos personales:** cumplimiento de la ley de protección de datos de cada país donde se opere (en Colombia, Ley 1581 de 2012); cifrado en tránsito y en reposo; copias de seguridad con restauración probada.
 - **IA primero y segura:** la IA respeta permisos y aislamiento, trata el texto externo (mensajes, datos de Canales) como no confiable, y cada Empresa sabe qué datos se envían al proveedor del modelo. Las operaciones diarias funcionan aunque la IA no esté disponible.
 - **Actualizable:** un módulo nuevo se agrega sin modificar la lógica de los existentes; despliegues y cambios de base de datos automatizados y reversibles.
 
@@ -437,7 +440,7 @@ El usuario puede pedir información o dictar un registro en lenguaje natural (o 
 - No incluye en la primera versión contabilidad, facturación de venta, tesorería, punto de venta, landings ni tiendas web. Son candidatos a módulos futuros.
 - No hay cobro automático de suscripciones en la primera versión. `[ASSUMPTION]`
 - La IA no responde sola temas fuera de las consultas simples, ni hace contacto de retención.
-- No hay nómina de países distintos a Colombia en la primera versión. `[ASSUMPTION]`
+- El primer lanzamiento solo trae el paquete de nómina de Colombia. `[ASSUMPTION]`
 
 ## 7. Alcance y Entregas
 
@@ -452,6 +455,8 @@ El usuario puede pedir información o dictar un registro en lenguaje natural (o 
 | Después del lanzamiento | Conector Dropi, FR-44 y módulos adicionales |
 
 El Asistente de IA (FR-33 a FR-35, FR-42) crece con cada etapa. `[ASSUMPTION]` orden de las etapas y canales incluidos en el lanzamiento (Mercado Libre y Falabella).
+
+**Empresas de prueba:** 2 a 3 empresas ayudarán a probar el producto. `[ASSUMPTION]` prueban cada módulo apenas esté listo, antes del lanzamiento. Falta definir cuáles son, su país y qué módulos usará cada una.
 
 **Modelo de cobro:** una suscripción que incluye los tres módulos básicos; cada módulo adicional se cobra por separado.
 

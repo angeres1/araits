@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuevo alcance del proyecto</title>
+<style>
+  :root { --bg:#fff; --fg:#1c2430; --muted:#5b6676; --line:#dde2ea; --card:#f6f8fb; --accent:#1f5fbf; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12161d; --fg:#e8ecf2; --muted:#a3adbd; --line:#2c3442; --card:#1a202a; --accent:#7fb0ff; }
+  }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:40px 20px 64px; }
+  h1 { font-size:2.5rem; margin:0 0 8px; line-height:1.2; }
+  h2 { font-size:1.5rem; margin:40px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+  h3 { margin:0 0 6px; font-size:1.125rem; color:var(--accent); }
+  .sub { color:var(--muted); margin:0; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; }
+  ul, ol { padding-left:20px; margin:6px 0; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .note { border:1px solid var(--line); border-radius:10px; background:var(--card); padding:12px 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nuevo alcance del proyecto</h1>
+  <p class="sub">Reunión de socios · 7 de diciembre de 2026 · Borrador para revisión · Nombre del producto por definir</p>
+
+  <h2>Qué vamos a construir</h2>
+  <p>Una plataforma en la nube que compran por suscripción <strong>dropshippers y negocios</strong> que hoy no tienen una aplicación para manejar su operación de forma integral. Cada empresa ve únicamente sus datos. Empieza con tres módulos y permite agregar más en el futuro.</p>
+
+  <h2>Los tres módulos de entrada</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Inventarios (WMS)</h3>
+      <ul>
+        <li>Base de productos</li>
+        <li>Bodegas y ubicaciones</li>
+        <li>Entradas y salidas con escáner</li>
+        <li>Órdenes de compra y recepción</li>
+        <li>Alistamiento y empaque</li>
+        <li>Conteos y ajustes</li>
+        <li>Lotes, vencimientos y seriales</li>
+        <li>Picking por oleadas, kits y ubicación sugerida</li>
+        <li>Devoluciones con trazabilidad de guías</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>CRM: atención al cliente</h3>
+      <ul>
+        <li>Bandeja única para los contactos del día</li>
+        <li>La IA responde lo simple y prioriza el resto</li>
+        <li>Fichas de dropshippers y proveedores</li>
+        <li>Casos de atención</li>
+        <li>Usuarios activos y récord de ventas</li>
+        <li>Productos más vendidos</li>
+        <li>Mapa de calor del comportamiento de dropshippers</li>
+        <li>Alertas por caída de ventas</li>
+        <li>WhatsApp</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Recursos Humanos</h3>
+      <ul>
+        <li>Empleados y contratos</li>
+        <li>Días laborados y novedades</li>
+        <li>Nómina de cada empresa</li>
+        <li>Liquidación de contratos</li>
+        <li>Seguridad social según tipo de vinculación</li>
+        <li>Rangos de retención en la fuente</li>
+        <li>Nómina electrónica y planilla de aportes</li>
+        <li>El contador de cada empresa aprueba la nómina</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Conexión con canales de venta</h2>
+  <p>La plataforma se conecta con <strong>Mercado Libre</strong> y <strong>Falabella</strong> para saber qué se está vendiendo. <strong>Dropi</strong> se agrega después; falta confirmar qué acceso ofrece.</p>
+
+  <h2>Principios</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>IA primero</h3>
+      Responde consultas simples y ahorra clics para encontrar y registrar información. Todo dato que registre o cambie lo verifica el usuario. No calcula la nómina.
+    </div>
+    <div class="card">
+      <h3>Segura</h3>
+      Datos separados por empresa, permisos por rol, segundo factor de acceso, registro de acciones y protección de datos personales (Ley 1581).
+    </div>
+    <div class="card">
+      <h3>Fácil de mantener y crecer</h3>
+      Módulos independientes. En el futuro: contabilidad, facturación, punto de venta y otros.
+    </div>
+  </div>
+
+  <h2>Primer lanzamiento</h2>
+  <p>Sale con los <strong>tres módulos básicos juntos</strong>. Se construyen en este orden:</p>
+  <table>
+    <tr><th>Etapa</th><th>Contenido</th></tr>
+    <tr><td>1. Base</td><td>Empresas, usuarios, permisos y seguridad</td></tr>
+    <tr><td>2. Inventarios</td><td>WMS completo</td></tr>
+    <tr><td>3. CRM y canales</td><td>Atención al cliente, Mercado Libre, Falabella y WhatsApp</td></tr>
+    <tr><td>4. Recursos Humanos</td><td>Nómina completa</td></tr>
+  </table>
+  <p>La IA crece en cada etapa. Después vienen Dropi, los módulos adicionales y el intercambio de pedidos y stock entre dropshippers y bodegas suscritas, con permiso de ambos.</p>
+
+  <h2>Cómo se cobra</h2>
+  <p>Una suscripción que incluye los tres módulos básicos. Cada módulo adicional se cobra por separado.</p>
+
+  <h2>Dónde estamos hoy</h2>
+  <p>Existe un prototipo con ingreso por escáner, stock, pedidos, devoluciones y alertas. La conexión con los canales es simulada. No tiene Recursos Humanos ni manejo de varias empresas.</p>
+
+  <h2>Decisiones pendientes de los socios</h2>
+  <ol>
+    <li>¿Quién valida las reglas de cálculo de nómina del producto antes de venderlo?</li>
+  </ol>
+
+  <p class="note">Se asume que la nómina de la primera versión es solo para Colombia y que el cobro de suscripciones se gestiona manualmente al inicio. Las reglas de nómina deben validarse con un profesional antes de usarlas en pagos reales.</p>
+</main>
+</body>
+</html>

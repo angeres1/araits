@@ -1,8 +1,8 @@
 ---
-title: "PRD: [Nombre por definir] — Mini ERP (WMS + CRM Light) para Dropshipping"
+title: "PRD: [Nombre por definir] — Plataforma modular de gestión empresarial (SaaS)"
 status: draft
 created: 2026-08-27
-updated: 2026-08-27
+updated: 2026-12-07
 ---
 
 # PRD: [Nombre por definir]
@@ -12,13 +12,23 @@ updated: 2026-08-27
 
 Este PRD traduce el brief de producto ya validado por los tres socios (`_bmad-output/planning-artifacts/briefs/brief-Log_Proj-2026-07-05/brief.md` + `addendum.md`, con el feedback de Hugo del 2026-07-13 ya incorporado) en requisitos funcionales accionables para arquitectura, UX y desarrollo. Está dirigido a los tres socios fundadores (como dueños de producto) y al equipo técnico que construya el MVP. Estructura: vocabulario anclado en el Glosario (§3), features agrupadas con FRs anidados y numerados globalmente (§4), supuestos marcados inline con `[ASSUMPTION]` e indexados en §10. El detalle técnico de wireframes, endpoints y modelo de datos vive en `addendum.md` de esta misma carpeta — este documento no lo duplica.
 
+> **Actualización 2026-12-07 (reunión de socios).** El producto pasa de Mini ERP para una Empresa Piloto a **SaaS multiempresa y modular**, con tres módulos de entrada: Recursos Humanos, Inventarios (WMS) y CRM. Donde un texto anterior hable de "Empresa Piloto", léase como la primera Empresa cliente. Los FR-1 a FR-8 conservan su numeración; los nuevos son FR-9 en adelante.
+
 ## 1. Visión
 
-**[Nombre por definir]** es un Mini ERP — WMS (control de inventario y devoluciones) + CRM Light (alertas comerciales preventivas) — para operaciones de dropshipping en LatAm que venden por Dropi y Mercado Libre, dependen de transportadoras tercerizadas, y hoy sostienen su inventario a punta de conteos físicos, WhatsApp y Excel.
+**[Nombre por definir]** es una plataforma SaaS de gestión empresarial, **IA primero**, para empresas que hoy no tienen una aplicación para el manejo integral de su operación y la sostienen con Excel, WhatsApp y conteos manuales. Se vende a varias empresas; cada una ve únicamente sus datos.
 
-El producto resuelve dos problemas que hoy nadie en el mercado resuelve bien: la pérdida de trazabilidad cuando una transportadora reemplaza la guía de despacho original por una "guía reemplazatoria" al devolver mercancía, y la ausencia de una alerta temprana cuando un dropshipper reduce drásticamente su volumen de pedidos. La investigación de mercado para este PRD confirma la brecha de forma directa: incluso un jugador maduro como Extensiv/Skubana documenta en su propia ayuda que "los sister-documents no conectan la orden de salida con la de retorno" y recomienda hojas de cálculo como workaround manual — el mismo síntoma que sufre la empresa piloto.
+Arranca con tres módulos:
 
-Nace de un problema real detectado por uno de los socios fundadores (revendedor de Dropi) en un cliente propio, y se construye primero como MVP para ese cliente piloto — con interfaz táctil de cero fricción (pistola de escaneo, botones gigantes, semáforo de colores) — antes de venderse a otras operaciones similares a través de la red de clientes Dropi que el socio ya tiene.
+- **Inventarios (WMS):** base de productos, ubicaciones, entradas, salidas, alistamiento, conteos y devoluciones.
+- **CRM:** atención de dropshippers y proveedores, récord de ventas, actividad y alertas de comportamiento.
+- **Recursos Humanos:** empleados, días laborados, nómina, liquidación, seguridad social y retención en la fuente de cada empresa.
+
+La plataforma se conecta con los canales de venta (Mercado Libre y Falabella; Dropi más adelante) para saber qué se está vendiendo. La arquitectura debe permitir **agregar módulos nuevos** hasta cubrir el manejo integral de la empresa sin rehacer los existentes.
+
+El diferenciador inicial se mantiene: recuperar la trazabilidad cuando la transportadora reemplaza la guía de despacho al devolver mercancía, y avisar a tiempo cuando un dropshipper reduce su volumen.
+
+Referencia indicativa de los socios: `https://drop.flume.com.co/public/`. Es una orientación de la solución esperada, no una lista de requisitos. Solo se revisaron su portada y su registro.
 
 ## 2. Usuario Objetivo
 
@@ -30,10 +40,15 @@ Nace de un problema real detectado por uno de los socios fundadores (revendedor 
 - Como **Operador de Bodega**, necesito clasificar el motivo de una devolución en segundos, no en minutos.
 - Como **Coordinador Comercial**, necesito enterarme de que un dropshipper está a punto de irse antes de que sea tarde para retenerlo.
 
+- Como **Administrador de Empresa**, necesito dar de alta mi empresa, sus usuarios, permisos y conexiones con canales sin ayuda técnica.
+- Como **Responsable de Recursos Humanos**, necesito registrar empleados y novedades y liquidar la nómina sin hojas de cálculo.
+- Como **Coordinador Comercial**, necesito atender dropshippers y proveedores desde un mismo lugar.
+- Como **Gerente**, necesito preguntar en lenguaje natural qué se está vendiendo, qué se va a agotar y quién está bajando su actividad.
+- Como **Operador de la Plataforma** (equipo de los socios), necesito administrar empresas clientes y módulos activos sin acceder a sus datos de negocio.
+
 ### 2.2 No-Usuarios (v1)
 
-- Personal administrativo/financiero (nómina, facturación multi-línea de negocio) — mencionado en la reunión de diagnóstico como proceso manual, pero sin relación funcional con el WMS/CRM de este MVP (ver §6, §9 Open Question 8).
-- Un analista que solo necesita reportes/indicadores agregados (rotación, desempeño) — explícitamente Fase 2 (§7.2).
+- Personal contable/financiero (contabilidad, facturación de venta, tesorería) — candidatos a módulos futuros. La nómina sí entra (§4.9).
 
 ### 2.3 Recorridos Clave del Usuario
 
@@ -105,6 +120,15 @@ Nace de un problema real detectado por uno de los socios fundadores (revendedor 
 - **Tablero Operativo** — nombre de producto de la interfaz de FR-3 (§4.2); consultado por el Personal de Alistamiento para ver stock disponible en tiempo real.
 - **Ingesta** — término técnico/UI para un "ingreso de mercancía" (FR-1, FR-2); `Ingesta_ID` identifica una sesión de ingreso completa.
 
+- **Empresa** — quien compra la suscripción, sea un Dropshipper o un negocio; unidad de aislamiento de datos (tenant).
+- **Contador** — persona que la Empresa designa para verificar su nómina.
+- **Módulo** — capacidad activable por Empresa (Inventarios, CRM, Recursos Humanos y los futuros).
+- **Proveedor** — quien abastece mercancía a la Empresa.
+- **Canal** — plataforma externa de venta conectada (Mercado Libre, Falabella, Dropi).
+- **Novedad de nómina** — hecho que modifica el pago de un período: incapacidad, licencia, vacaciones, horas extra, ausencia, bonificación o descuento.
+- **Parámetro legal** — valor o tabla fijado por norma (salario mínimo, UVT, aportes, rangos de retención) con fecha de vigencia.
+- **Mapa de calor** — matriz de Dropshippers por período cuyo color indica la desviación de su actividad frente a su línea base.
+
 ## 4. Features
 
 ### 4.1 Registro de Stock por Escaneo
@@ -167,7 +191,7 @@ El Analista de Devoluciones puede registrar una Guía de Retorno y el sistema le
 - Cero pérdida de trazabilidad para devoluciones procesadas por este flujo (ver SM-2).
 
 **Fuera de Alcance:**
-- Integración API en tiempo real con transportadoras para vinculación automática sin escaneo — explícitamente Fase 2 (§7.2), esta FR opera sobre escaneo/consulta manual en el MVP.
+- Integración API en tiempo real con transportadoras para vinculación automática sin escaneo — explícitamente Fase 2 (§7.1), esta FR opera sobre escaneo/consulta manual en el MVP.
 - Guías de Retorno sin Detalle (consolidadas, sin guía de despacho identificable) — cubiertas por FR-6, no por esta FR.
 
 ### 4.4 Tipificación Táctil de Causas de Devolución
@@ -183,7 +207,7 @@ El Operador de Bodega puede clasificar una devolución presionando un botón de 
 **Consecuencias (verificables):**
 - La tipificación completa toma un máximo de 3 interacciones táctiles.
 - El stock se actualiza automáticamente según la causa: **Retraso Bodega** y **Rechazo Cliente** reingresan el producto a stock (se asume producto en condición vendible); **Compra Falsa** y **Daño Transportadora** no reingresan. `[ASSUMPTION: tabla causa→reingresa a validar con los socios antes de desarrollo — no estaba definida en ninguna fuente original.]`
-- El estado de la orden de venta asociada se actualiza junto con la devolución, como entidad interna del producto — no implica escritura de vuelta hacia Dropi o Mercado Libre en el MVP, consistente con la exclusión de integraciones bidireccionales de §7.2. `[ASSUMPTION]`
+- El estado de la orden de venta asociada se actualiza junto con la devolución, como entidad interna del producto — no implica escritura de vuelta hacia Dropi o Mercado Libre en el MVP, consistente con la exclusión de integraciones bidireccionales de §7.1. `[ASSUMPTION]`
 - La devolución queda cerrada con causa, guía vinculada y timestamp asociados.
 
 ### 4.5 Asignación Manual de Devoluciones sin Detalle
@@ -228,6 +252,142 @@ El Coordinador Comercial recibe una alerta de alta prioridad cuando se detecta u
 - Un clic en la alerta lleva a la ficha del Dropshipper con su historial comercial.
 - El enlace de WhatsApp abre una conversación directa con los datos de contacto del Dropshipper precargados, para contacto humano del Coordinador Comercial — no un bot automatizado. La Empresa Piloto expresó preferencia explícita por atención personalizada en este canal.
 
+### 4.7 Plataforma Multiempresa y Modular
+
+#### FR-9: Alta y aislamiento de Empresas
+El Operador de la Plataforma puede crear una Empresa y su primer Administrador. Ningún usuario puede leer ni modificar datos de otra Empresa, lo que se verifica con pruebas automáticas.
+
+#### FR-10: Usuarios, roles y módulos
+El Administrador de Empresa puede crear, desactivar y asignar roles a sus usuarios. Cada Módulo se activa por Empresa; un módulo inactivo no aparece ni responde. Los datos de nómina solo son visibles para roles de Recursos Humanos autorizados.
+
+#### FR-11: Auditoría
+El Administrador puede consultar quién hizo qué y cuándo en operaciones sensibles (stock, nómina, permisos, conexiones).
+
+#### FR-44: Pedidos y stock compartidos entre Empresas (después del lanzamiento)
+Un Dropshipper suscrito y una bodega suscrita pueden compartir pedidos y stock, solo con permiso explícito de ambos, limitado a lo compartido y revocable por cualquiera. Es la única excepción al aislamiento de FR-9. El diseño inicial debe dejarlo previsto sin construirlo.
+
+### 4.8 Inventarios: ampliación a WMS
+
+Se suma a FR-1 a FR-6. Los socios confirmaron (2026-12-07) que debe ser un WMS completo. La lista FR-12 a FR-17 y FR-36 a FR-39 define qué significa "completo". `[ASSUMPTION]`
+
+#### FR-12: Base de productos
+Crear, editar e importar productos (SKU, códigos de barras, foto, costo) y relacionarlos con sus publicaciones en cada Canal.
+
+#### FR-13: Bodegas y ubicaciones
+Administrar varias bodegas y ubicaciones, y saber dónde está cada unidad.
+
+#### FR-14: Entradas y salidas
+Todo movimiento queda registrado con tipo, usuario, fecha y documento de origen (compra, venta, devolución, traslado, ajuste). El stock se deriva de los movimientos.
+
+#### FR-15: Órdenes de compra y recepción
+Crear órdenes a Proveedores y recibirlas, total o parcialmente, contra la orden.
+
+#### FR-16: Alistamiento y empaque
+Generar la lista de recogida por ubicación y verificar por escaneo antes de despachar.
+
+#### FR-17: Conteo cíclico y ajustes
+Programar conteos parciales, registrar diferencias y aprobar ajustes.
+
+#### FR-36: Lotes, vencimientos y seriales
+Controlar por producto lote, fecha de vencimiento o serial, y rastrear cada uno de la entrada a la salida.
+
+#### FR-37: Picking por oleadas
+Agrupar pedidos en una sola recogida y separarlos al empacar.
+
+#### FR-38: Kits
+Definir productos compuestos y descontar sus componentes.
+
+#### FR-39: Ubicación sugerida y reabastecimiento
+Sugerir dónde guardar y cuándo reabastecer las posiciones de alistamiento.
+
+### 4.9 Recursos Humanos y Nómina
+
+Cada Empresa liquida su propia nómina. Alcance inicial: Colombia. `[ASSUMPTION]`
+
+Los cálculos se hacen con reglas fijas, probadas y versionadas; **la IA nunca calcula ni modifica valores de nómina**. Un contador o abogado laboral debe validar las reglas y los casos de prueba antes de usarlas con pagos reales.
+
+#### FR-18: Empleados y vinculación
+Registrar empleados con tipo de contrato o vinculación, salario, fechas y afiliaciones.
+
+#### FR-19: Días laborados y Novedades
+Registrar días laborados y Novedades por período.
+
+#### FR-20: Liquidación de nómina y de contrato
+Liquidar el período (devengos, deducciones, neto) y la terminación del contrato (prestaciones). Un período cerrado no se edita; se corrige con un ajuste trazable.
+
+#### FR-21: Seguridad social
+El sistema indica si se aportan o no seguridad social y parafiscales **según el tipo de vinculación**, no con un interruptor libre: para un empleado con contrato laboral los aportes son obligatorios. `[ASSUMPTION]` traducción de la nota "sí o no se paga seguridad social".
+
+#### FR-22: Retención en la fuente
+Calcular la retención según los rangos vigentes en la fecha de pago y mostrar el detalle del cálculo.
+
+#### FR-23: Parámetros legales con vigencia
+Actualizar parámetros legales sin cambiar código y sin alterar períodos ya liquidados. `[ASSUMPTION]` los mantiene el Operador de la Plataforma para todas las Empresas.
+
+#### FR-43: Verificación del Contador
+Cada Empresa designa su Contador. Una nómina o liquidación no se cierra, paga ni transmite hasta que quien la preparó la confirma y el Contador la aprueba.
+
+#### FR-24: Reportes y obligaciones electrónicas
+Entregar desprendibles de pago, información para la planilla de aportes (PILA) y nómina electrónica ante la DIAN. `[ASSUMPTION]` la transmisión a la DIAN se hace mediante un proveedor tecnológico autorizado, no con desarrollo propio.
+
+### 4.10 CRM
+
+Se suma a FR-7 y FR-8. Su problema principal (socios, 2026-12-07): los Dropshippers reciben tantos contactos al día que atender a sus clientes se vuelve inmanejable. El CRM es ante todo **atención al cliente**. `[ASSUMPTION]` el Dropshipper usa la plataforma para atender a sus propios compradores, y las fichas y alertas sobre Dropshippers (FR-7, FR-8, FR-28) sirven a la Empresa que los abastece.
+
+#### FR-25: Fichas de Dropshippers y Proveedores
+Una ficha por cada uno con contacto, historial de interacciones, pedidos o compras y casos de atención abiertos.
+
+#### FR-26: Casos de atención
+Registrar, asignar y cerrar solicitudes de Dropshippers y Proveedores.
+
+#### FR-27: Actividad y récord de ventas
+Ver Dropshippers activos y ventas por período, Dropshipper, producto y Canal.
+
+#### FR-28: Mapa de calor de comportamiento
+Ver el Mapa de calor de Dropshippers y abrir desde una celda la ficha y sus alertas. `[ASSUMPTION]` el mapa es de Dropshippers, no de Proveedores.
+
+#### FR-29: WhatsApp
+Ver en la ficha las conversaciones de WhatsApp Business y responder desde la plataforma. La IA puede responder sola las consultas simples (FR-41); el resto las envía una persona. El contacto de retención de FR-8 sigue siendo humano.
+
+#### FR-40: Bandeja única de atención
+Reunir en una bandeja los contactos de compradores (WhatsApp y mensajes de los Canales), con responsable, estado y el pedido relacionado.
+
+#### FR-41: Atención asistida por IA
+La IA clasifica y prioriza cada contacto y resume el historial. Responde sola las consultas simples de Dropshippers y usuarios (estado de un pedido, disponibilidad, cómo usar la herramienta); en lo demás propone la respuesta y una persona la aprueba.
+
+**Consecuencias (verificables):**
+- La lista de temas que la IA puede responder sola es configurable por Empresa y se puede apagar. `[ASSUMPTION]`
+- Cada respuesta automática se identifica como tal, queda registrada y se puede pasar a una persona. `[ASSUMPTION]`
+- La respuesta automática solo usa datos que el destinatario tiene permiso de ver.
+- Si la IA no tiene certeza, escala a una persona. `[ASSUMPTION]` los compradores finales reciben el mismo trato que Dropshippers y usuarios.
+
+### 4.11 Canales de Venta
+
+#### FR-30: Conectar cuentas
+Cada Empresa conecta y desconecta sus propias cuentas de Mercado Libre y Falabella mediante la autorización oficial de cada plataforma.
+
+#### FR-31: Saber qué se está vendiendo
+Traer pedidos, estados y productos vendidos a una vista unificada, sin duplicados, mostrando la hora de la última sincronización y los errores.
+
+#### FR-32: Actualizar stock en los canales
+Publicar el stock disponible en los Canales. `[ASSUMPTION]` se activa por Empresa y después de validar FR-31, porque un error afecta ventas reales.
+
+Dropi se agrega después sobre la misma interfaz de conectores. `[ASSUMPTION]` falta verificar qué acceso de API ofrece.
+
+### 4.12 Asistente de IA
+
+#### FR-33: Preguntas en lenguaje natural
+Consultar ventas, stock y actividad en lenguaje natural, con los mismos permisos del usuario que pregunta y mostrando los datos que sustentan la respuesta.
+
+#### FR-34: Anticipación
+Avisar de posibles quiebres de stock y cambios de comportamiento de Dropshippers.
+
+#### FR-35: Acciones con aprobación
+La IA puede proponer acciones (borradores de mensaje, órdenes de compra); ninguna que cree o cambie datos se ejecuta sin verificación del usuario. La única excepción son las respuestas simples de FR-41, que no modifican datos.
+
+#### FR-42: Encontrar y registrar información con menos clics
+El usuario puede pedir información o dictar un registro en lenguaje natural (o a partir de un mensaje o documento). La IA lo ubica o llena el formulario; el usuario verifica los datos y confirma antes de guardar. `[ASSUMPTION]` "doble verificación" significa revisar lo que llenó la IA y luego confirmar.
+
 ## 5. NFRs Transversales, Restricciones e Integraciones
 
 ### 5.1 NFRs Transversales
@@ -241,15 +401,27 @@ El Coordinador Comercial recibe una alerta de alta prioridad cuando se detecta u
 - **Diseño extensible para automatización con IA futura** — el MVP no incluye ninguna automatización de IA (no hay FR de este tipo en §4; ver también §6 No-Objetivos). *(Confirmado por el usuario 2026-08-27 — "escalable a todo nivel incluyendo automatizaciones de IA".)* Se interpreta como principio de diseño, no como una capacidad a construir ahora: el modelo de datos y las APIs (§5.3, `addendum.md`) deben quedar en forma estructurada y consultable (no en texto libre suelto) para que una futura capa de IA — p. ej. sugerir automáticamente el pedido candidato en FR-6 (ya marcado `[ASSUMPTION]` en §4.5), o detectar anomalías de stock en FR-3 — pueda construirse sobre datos limpios sin rediseñar el sistema. `[NOTE FOR PM]` no confirmar como alcance del MVP sin conversarlo con los 3 socios; es una restricción sobre *cómo* se construye el MVP, no una historia de usuario nueva.
 - **Mantenibilidad** — arquitectura modular por dominio (WMS y CRM Light como módulos separados sobre una única fuente de verdad, consistente con la Visión §1), APIs y modelo de datos documentados, sin abstracciones prematuras que un equipo pequeño no pueda sostener. *(Confirmado por el usuario 2026-08-27 — "fácil de mantener".)* Especialmente relevante dado que los roles técnicos (backend, frontend, UX, QA) aún no están asignados dentro del equipo de los 3 socios (§9, Open Question 3).
 
+**NFRs añadidos el 2026-12-07** (reemplazan lo que contradigan arriba, incluido que la IA no forma parte del MVP):
+
+- **Aislamiento multiempresa:** exigido en la capa de datos, no solo en la aplicación.
+- **Autenticación:** usuario individual con segundo factor obligatorio para Administradores y Recursos Humanos; PIN solo en dispositivos de bodega registrados. `[ASSUMPTION]`
+- **Datos personales:** cumplimiento de la Ley 1581 de 2012; cifrado en tránsito y en reposo; copias de seguridad con restauración probada.
+- **IA primero y segura:** la IA respeta permisos y aislamiento, trata el texto externo (mensajes, datos de Canales) como no confiable, y cada Empresa sabe qué datos se envían al proveedor del modelo. Las operaciones diarias funcionan aunque la IA no esté disponible.
+- **Actualizable:** un módulo nuevo se agrega sin modificar la lógica de los existentes; despliegues y cambios de base de datos automatizados y reversibles.
+
 ### 5.2 Restricciones y Guardarraíles
 
 - **Costo:** el MVP es autofinanciado por los tres socios. `[ASSUMPTION]` heredado del brief — se despliega con el mínimo de infraestructura en la nube necesaria para sostener el piloto (no sobre-provisionar desde el día uno). Esto es una restricción de **costo de despliegue inicial**, no de diseño: el usuario confirmó el 2026-08-27 que la plataforma debe ser "escalable a todo nivel" — se reconcilian ambas así: el equipo técnico elige patrones de arquitectura (módulos desacoplados, modelo de datos limpio, sin atajos que bloqueen crecer) que permitan escalar carga, integraciones y automatizaciones de IA futuras sin reescritura, mientras el tamaño/costo de la infraestructura desplegada para el piloto se mantiene mínimo. `[ASSUMPTION]` esta lectura concilia ambas instrucciones pero no fue confirmada palabra por palabra con los socios — si "escalable a todo nivel" implicaba también sobre-provisionar infraestructura ya para el piloto, hay que decirlo explícitamente antes de `bmad-architecture`.
 
 ### 5.3 Integraciones y Dependencias
 
-- **API de Dropi** — sincronización de inventario y estados de orden, requerida para FR-3 (tablero) y como fuente de consulta de la Guía de Despacho original en FR-4.
+- **API de Falabella (Seller Center)** — pedidos, productos y stock (FR-30 a FR-32).
+- **WhatsApp Business Platform** — FR-29.
+- **Proveedor de nómina electrónica** — FR-24.
+- **Proveedor de modelos de IA** — FR-33 a FR-35.
+- **API de Dropi** (pasa a una fase posterior) — sincronización de inventario y estados de orden, requerida para FR-3 (tablero) y como fuente de consulta de la Guía de Despacho original en FR-4.
 - **API de Mercado Libre** — centralización de ventas y stock multicanal, requerida para FR-3.
-- **API(s) de transportadoras** — **no forma parte del MVP.** FR-4 y FR-6 operan sobre escaneo o ingreso manual de la guía, no sobre integración API en tiempo real con las transportadoras; esa integración más profunda queda explícitamente en Fase 2 (§7.2). `[NOTE FOR PM]` si se confirman las dos transportadoras específicas de FR-6 (§9, Open Question 4), vale la pena evaluar si una integración puntual con esas dos adelanta valor antes de Fase 2 — **cualquier integración con transportadoras específicas, por puntual que sea, requiere aprobación explícita de los 3 socios antes de iniciarse**, no es una decisión que arquitectura tome por su cuenta bajo presión de tiempo.
+- **API(s) de transportadoras** — **no forma parte del MVP.** FR-4 y FR-6 operan sobre escaneo o ingreso manual de la guía, no sobre integración API en tiempo real con las transportadoras; esa integración más profunda queda explícitamente en Fase 2 (§7.1). `[NOTE FOR PM]` si se confirman las dos transportadoras específicas de FR-6 (§9, Open Question 4), vale la pena evaluar si una integración puntual con esas dos adelanta valor antes de Fase 2 — **cualquier integración con transportadoras específicas, por puntual que sea, requiere aprobación explícita de los 3 socios antes de iniciarse**, no es una decisión que arquitectura tome por su cuenta bajo presión de tiempo.
 
 ### 5.4 Restricciones de Hardware
 
@@ -262,38 +434,33 @@ El Coordinador Comercial recibe una alerta de alta prioridad cuando se detecta u
 
 ## 6. No-Objetivos (Explícitos)
 
-- No somos un ERP financiero/contable: nómina, afiliaciones a seguridad social y facturación multi-línea de negocio, mencionadas en la reunión de diagnóstico, quedan completamente fuera de este producto (ver §9, Open Question 8).
-- No gestionamos catálogo de productos ni creación/edición de referencias en Dropi o Mercado Libre en el MVP.
-- No gestionamos ubicaciones ni slotting dentro de la bodega en el MVP.
-- No gestionamos precios ni márgenes por producto — mencionado en la reunión como un frente operativo real, pero sin historia de usuario asociada (ver §9, Open Question 6).
-- No competimos por ser el ERP más completo o más barato del mercado (Odoo, ShipHero): competimos por resolver el problema específico de trazabilidad de guías y devoluciones sin detalle, más rápido de adoptar para una PyME de dropshipping. `[ASSUMPTION]` heredado del brief, no verificado con estudio de mercado exhaustivo.
+- No incluye en la primera versión contabilidad, facturación de venta, tesorería, punto de venta, landings ni tiendas web. Son candidatos a módulos futuros.
+- No hay cobro automático de suscripciones en la primera versión. `[ASSUMPTION]`
+- La IA no responde sola temas fuera de las consultas simples, ni hace contacto de retención.
+- No hay nómina de países distintos a Colombia en la primera versión. `[ASSUMPTION]`
 
-## 7. Alcance del MVP
+## 7. Alcance y Entregas
 
-### 7.1 Dentro de Alcance
+**Primer lanzamiento (socios, 2026-12-07):** los tres módulos básicos juntos, Inventarios, CRM y Recursos Humanos. Las etapas son de construcción interna, no lanzamientos separados.
 
-- Registro de stock por escaneo, con fallback manual para mercancía sin código de barras (FR-1, FR-2).
-- Tablero operativo de stock en tiempo real, sincronizado con Dropi y Mercado Libre (FR-3).
-- Vinculación inteligente de guías de despacho ↔ retorno, incluida la Guía Reemplazatoria (FR-4).
-- Tipificación táctil de causas de devolución en menos de 3 clics (FR-5).
-- Asignación manual de devoluciones sin detalle, para transportadoras que devuelven mercancía consolidada (FR-6).
-- Disparador diario de alertas por caída crítica de volumen de un Dropshipper, con acceso a ficha del Dropshipper (FR-7, FR-8).
+| Etapa | Contenido |
+|---|---|
+| 1 Base | FR-9 a FR-11 |
+| 2 Inventarios | FR-1 a FR-6, FR-12 a FR-17, FR-36 a FR-39 |
+| 3 CRM y Canales | FR-7, FR-8, FR-25 a FR-32, FR-40, FR-41 |
+| 4 Recursos Humanos | FR-18 a FR-24, FR-43 |
+| Después del lanzamiento | Conector Dropi, FR-44 y módulos adicionales |
 
-*Condición de entrega (no es una 7ª capacidad funcional):* el MVP debe quedar ejecutable en la nube, listo para uso real de la Empresa Piloto.
+El Asistente de IA (FR-33 a FR-35, FR-42) crece con cada etapa. `[ASSUMPTION]` orden de las etapas y canales incluidos en el lanzamiento (Mercado Libre y Falabella).
 
-### 7.2 Fuera de Alcance para el MVP
+**Modelo de cobro:** una suscripción que incluye los tres módulos básicos; cada módulo adicional se cobra por separado.
 
-- Automatización de cierres logísticos. *(Fase 2 según reunión de diagnóstico.)*
-- Integraciones API en tiempo real / bidireccionales con transportadoras (tracking automático, vinculación sin escaneo). *(Fase 2; el MVP opera sobre escaneo o consulta manual — ver FR-4, FR-6.)*
-- Conciliaciones financieras y de cartera.
-- Conciliación de devoluciones formalizada por período (hoy se hace cruzando un "archivo de control" con Dropi al cierre del período) — el MVP resuelve la vinculación en el momento, no automatiza el ciclo de cierre completo.
-- Proceso formal de reclamación a la transportadora cuando el contenido de un paquete no corresponde a su guía.
-- Reportes e indicadores de negocio (rotación, desempeño, ingresos/salidas, tiempos por etapa de despacho) — mencionados en la reunión pero no traducidos a historias de usuario.
-- Gestión de precios/márgenes por producto. `[NOTE FOR PM]` frente operativo real mencionado en la reunión, candidato a evaluar para una fase futura (ver §9, Open Question 6).
-- Ubicaciones/slotting de bodega y creación de catálogo de productos. `[NOTE FOR PM]` mencionados como "en gran parte manual" en la reunión, sin HU asociada (ver §9, Open Question 7).
-- Procesos administrativos (nómina, facturación multi-línea de negocio) — fuera del dominio de este producto.
+### 7.1 Fuera de Alcance por ahora
 
-`[ASSUMPTION]` Dado el presupuesto acotado y autofinanciado por los tres socios, se asume que el MVP se despliega con el mínimo de infraestructura en la nube necesaria para sostener el piloto — sin que eso implique una arquitectura que no pueda crecer después; ver la reconciliación completa con el requisito de escalabilidad en §5.2.
+- Integraciones en tiempo real con transportadoras.
+- Automatización de cierres logísticos y conciliaciones financieras.
+- Reclamación formal a transportadoras.
+- Gestión de márgenes por producto.
 
 ## 8. Métricas de Éxito
 
@@ -308,6 +475,12 @@ El Coordinador Comercial recibe una alerta de alta prioridad cuando se detecta u
 - **SM-C1**: Proporción de ingresos que pasan por el fallback manual sin código de barras (FR-2) o de devoluciones que terminan en Asignación Manual sin Detalle (FR-6) no debería crecer sin control — si supera una porción significativa del volumen total, es señal de que el problema de origen (mercancía sin código, transportadoras sin detalle) es más grande de lo estimado, no que el fallback esté funcionando bien. Contrapesa SM-1, SM-2.
 - **SM-C2**: Volumen de alertas de caída de Dropshipper (FR-7, FR-8) no debería optimizarse para "más alertas" — un umbral demasiado sensible genera fatiga de alerta en el Coordinador Comercial y hace que las alertas reales se ignoren. Contrapesa SM-3.
 - **SM-C3**: SM-2 solo mide devoluciones que efectivamente pasan por el sistema — no vigila qué proporción de las devoluciones totales de la Empresa Piloto se sigue resolviendo por fuera (papel, WhatsApp, como hoy), lo cual inflaría SM-2 artificialmente mientras la adopción real cae. Contrapesa SM-2.
+
+**Métricas añadidas 2026-12-07** `[ASSUMPTION]`
+
+- **SM-4:** cero accesos entre Empresas, verificado en cada entrega.
+- **SM-5:** una Empresa nueva queda operando Inventarios sin intervención técnica.
+- **SM-6:** la nómina de un período coincide al peso con los casos validados por el contador.
 
 ## 9. Preguntas Abiertas
 
@@ -324,13 +497,20 @@ El Coordinador Comercial recibe una alerta de alta prioridad cuando se detecta u
 11. "Otras empresas del grupo" mencionadas en el brief además de Dropi y Mercado Libre — ¿necesitan cobertura de inventario/CRM en este MVP, o quedan fuera de alcance?
 12. La arquitectura del brief original listaba "API(s) de transportadoras" dentro de la propuesta técnica general; este PRD (§5.3) la excluye del MVP y la difiere a Fase 2, consistente con el Alcance del brief ("Integraciones más profundas / bidireccionales con transportadoras" ya listada como Fase 2). Confirmar con los socios que esta lectura es correcta.
 
+**Estado al 2026-12-07:** resueltas la 7 (ubicaciones y catálogo entran), la 8 (nómina entra), el alcance del WMS (completo), el primer lanzamiento (tres módulos) y el modelo de cobro. Siguen abiertas:
+
+13. Resuelta: la IA responde sola consultas simples; todo registro o cambio de datos lo verifica el usuario.
+14. Cada Empresa pone su Contador (FR-43). Abierta: ¿quién valida las reglas de cálculo del producto antes de venderlo?
+15. Resuelta: el Dropshipper o negocio compra su propia suscripción.
+16. Resuelta: sí, con permiso de ambos, después del lanzamiento (FR-44).
+
 ## 10. Índice de Supuestos
 
 - §2.3 UJ-1 / §4.1 FR-2 — el flujo exacto de búsqueda/creación de referencia para mercancía sin código de barras no está especificado; a definir en UX.
 - §2.3 UJ-5 / §4.5 FR-6 (Notas) — el sistema sugiere pedidos candidatos por dropshipper/fecha/referencia para agilizar la asignación manual; no confirmado por los socios.
 - §4.2 FR-3 — latencia objetivo de ≤5s entre un evento (ingreso/devolución) y su reflejo en el tablero; no confirmado.
 - §6 No-Objetivos — "no competimos por ser el ERP más completo/barato" heredado del brief sin estudio de mercado exhaustivo que lo respalde.
-- §5.2 / §7.2 — infraestructura cloud mínima para sostener el piloto, reconciliada con el requisito de escalabilidad del usuario (2026-08-27): restricción de costo de despliegue, no de diseño arquitectónico — a validar que esta lectura sea correcta.
+- §5.2 / §7.1 — infraestructura cloud mínima para sostener el piloto, reconciliada con el requisito de escalabilidad del usuario (2026-08-27): restricción de costo de despliegue, no de diseño arquitectónico — a validar que esta lectura sea correcta.
 - §3 Glosario / §4.5 FR-6 — que la Guía de Retorno sin Detalle consolida mercancía de múltiples pedidos en un solo envío; Hugo solo confirmó que "no dice qué está cruzando", no el caso multi-pedido explícitamente.
 - §4.1 FR-1 — commit de stock por escaneo individual (no por lote al "Guardar Ingesta"); no confirmado por los socios.
 - §4.1 FR-1 — catálogo de productos con código de barras se sincroniza automáticamente desde Dropi vía API; FR-1 no incluye creación manual de producto con barcode.
@@ -348,3 +528,4 @@ El Coordinador Comercial recibe una alerta de alta prioridad cuando se detecta u
 - §8 SM-3 — umbral operativo de "sin resistencia ni quejas" (sin escalamientos formales en 4 semanas).
 - §5.1 — nivel de rigor de seguridad exacto (p. ej. cumplimiento normativo de datos comerciales/personales aplicable al país de la Empresa Piloto); no especificado.
 - §5.1 / §5.2 — que "escalable a todo nivel incluyendo automatizaciones de IA" es un principio de diseño de arquitectura (datos/APIs estructurados, sin rediseño futuro) y no una capacidad de IA a construir dentro de este MVP.
+- 2026-12-07 — los supuestos marcados en FR-12 a FR-35, §5.1 (añadidos), §6, §7 y §8 (SM-4 a SM-6) están pendientes de confirmación de los socios.

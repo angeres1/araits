@@ -157,7 +157,10 @@ El Auxiliar de Bodega puede registrar el ingreso de un producto que no tiene có
 - Este flujo queda diferenciado del ingreso por escaneo en el registro de auditoría, para poder medir cuánta mercancía entra por esta vía (ver SM-C1).
 
 **Fuera de Alcance:** *(FR-1, FR-2)*
-- Generación automática de código de barras para mercancía que no lo trae (Fase 2, no mencionado por los socios).
+- Ninguna. La generación de código propio pasó a estar dentro del alcance (FR-45).
+
+#### FR-45: Código de barras propio para mercancía sin código
+Al registrar un producto sin código de barras ni serial (digitando su nombre), el sistema genera un código interno único e imprime la etiqueta, para que la bodega y el proveedor le hagan trazabilidad desde el ingreso. `[ASSUMPTION]` se requiere impresora de etiquetas.
 
 ### 4.2 Tablero Operativo de Stock en Tiempo Real
 
@@ -306,7 +309,9 @@ Cada Empresa liquida su propia nómina. El producto es **multinacional**: debe p
 
 Lo común (empleados, períodos, Novedades, aprobación, auditoría) vive en un núcleo; las reglas de cada país (contratos, aportes, impuestos, prestaciones, reportes electrónicos) viven en un **paquete de país** que se agrega sin modificar el núcleo ni los otros países. FR-21, FR-22 y FR-24 describen el paquete de Colombia. Cada paquete nuevo requiere validación de un profesional de ese país.
 
-Los cálculos se hacen con reglas fijas, probadas y versionadas; **la IA nunca calcula ni modifica valores de nómina**. Un contador o abogado laboral debe validar las reglas y los casos de prueba antes de usarlas con pagos reales.
+La nómina está dentro del alcance y es IA primero: la IA ayuda a registrar Novedades, explica cada liquidación, detecta inconsistencias y responde preguntas. La aritmética legal se hace con reglas fijas, probadas y versionadas; **la IA nunca calcula ni modifica valores de nómina**.
+
+En la épica de nómina, antes de programar cada país se hace una investigación a fondo de la legislación vigente y se produce un manual de liquidación con fuentes oficiales, que un profesional del país valida y del que salen las reglas y los casos de prueba. Un contador o abogado laboral debe validar las reglas y los casos de prueba antes de usarlas con pagos reales.
 
 #### FR-18: Empleados y vinculación
 Registrar empleados con tipo de contrato o vinculación, salario, fechas y afiliaciones.
@@ -349,10 +354,15 @@ Ver Dropshippers activos y ventas por período, Dropshipper, producto y Canal.
 Ver el Mapa de calor de Dropshippers y abrir desde una celda la ficha y sus alertas. `[ASSUMPTION]` el mapa es de Dropshippers, no de Proveedores.
 
 #### FR-29: WhatsApp
+Cada Empresa elige atender por la interfaz propia (FR-46), por WhatsApp o por ambos. `[ASSUMPTION]` la Empresa paga su consumo de WhatsApp y la IA atiende igual en los dos.
+
 Ver en la ficha las conversaciones de WhatsApp Business y responder desde la plataforma. La IA puede responder sola las consultas simples (FR-41); el resto las envía una persona. El contacto de retención de FR-8 sigue siendo humano.
 
+#### FR-46: Interfaz propia de pedidos y consultas
+El comprador hace consultas y pedidos en una interfaz web propia, con IA, sin pasar por WhatsApp, para evitar el costo por mensaje. La IA arma el pedido, el comprador verifica el resumen y lo confirma; el negocio puede revisarlo antes de despachar. `[ASSUMPTION]` la IA sí toma pedidos. Las compras hechas en Mercado Libre o Falabella se atienden en su propia mensajería, sin desviar al comprador.
+
 #### FR-40: Bandeja única de atención
-Reunir en una bandeja los contactos de compradores (WhatsApp y mensajes de los Canales), con responsable, estado y el pedido relacionado.
+Reunir en una bandeja los contactos de compradores (interfaz propia, WhatsApp si la Empresa lo activa y mensajes de los Canales), con responsable, estado y el pedido relacionado.
 
 #### FR-41: Atención asistida por IA
 La IA clasifica y prioriza cada contacto y resume el historial. Responde sola las consultas simples de Dropshippers y usuarios (estado de un pedido, disponibilidad, cómo usar la herramienta); en lo demás propone la respuesta y una persona la aprueba.
@@ -449,8 +459,8 @@ El usuario puede pedir información o dictar un registro en lenguaje natural (o 
 | Etapa | Contenido |
 |---|---|
 | 1 Base | FR-9 a FR-11 |
-| 2 Inventarios | FR-1 a FR-6, FR-12 a FR-17, FR-36 a FR-39 |
-| 3 CRM y Canales | FR-7, FR-8, FR-25 a FR-32, FR-40, FR-41 |
+| 2 Inventarios | FR-1 a FR-6, FR-12 a FR-17, FR-36 a FR-39, FR-45 |
+| 3 CRM y Canales | FR-7, FR-8, FR-25 a FR-32, FR-40, FR-41, FR-46 |
 | 4 Recursos Humanos | FR-18 a FR-24, FR-43 |
 | Después del lanzamiento | Conector Dropi, FR-44 y módulos adicionales |
 
@@ -508,6 +518,9 @@ El Asistente de IA (FR-33 a FR-35, FR-42) crece con cada etapa. `[ASSUMPTION]` o
 14. Cada Empresa pone su Contador (FR-43). Abierta: ¿quién valida las reglas de cálculo del producto antes de venderlo?
 15. Resuelta: el Dropshipper o negocio compra su propia suscripción.
 16. Resuelta: sí, con permiso de ambos, después del lanzamiento (FR-44).
+
+17. Resuelta: se ofrecen las dos opciones, WhatsApp e interfaz propia (FR-29, FR-46).
+18. ¿La IA toma pedidos en la interfaz propia? (FR-46, asumido que sí)
 
 ## 10. Índice de Supuestos
 
